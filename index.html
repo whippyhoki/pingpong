@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>워크샵 탁구 단식 토너먼트</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  :root{
+    --ff:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    --ink:#08141f;
+    --ink2:#0d1f30;
+    --panel:#102c42;
+    --panel2:#0e2334;
+    --line:rgba(233,242,248,.13);
+    --net:#eaf2f8;
+    --muted:#7fa0bb;
+    --ball:#ff6a13;
+    --ball-soft:#ff8a44;
+    --teal:#23d3c0;
+    --green:#3ddc84;
+    --shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(255,106,19,.10), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(35,211,192,.10), transparent 55%),
+      var(--ink);
+    color:var(--net);
+    font-family:var(--ff);
+    line-height:1.5;
+    min-height:100vh;
+    padding:22px 16px 60px;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:1060px;margin:0 auto}
+
+  /* ---------- header ---------- */
+  .eyebrow{
+    font-family:var(--ff);letter-spacing:.32em;text-transform:uppercase;
+    font-size:11px;color:var(--ball-soft);font-weight:600;margin-bottom:10px;
+    display:flex;align-items:center;gap:9px;
+  }
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--ball);display:inline-block}
+  h1{
+    font-family:var(--ff);font-weight:900;
+    font-size:clamp(30px,8vw,58px);line-height:.98;letter-spacing:-.01em;
+  }
+  h1 .o{color:var(--ball)}
+  .sub{color:var(--muted);margin-top:12px;font-size:14px;max-width:46ch}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .chip{
+    font-family:var(--ff);font-size:12px;letter-spacing:.06em;
+    background:var(--panel2);border:1px solid var(--line);color:var(--net);
+    padding:6px 12px;border-radius:999px;
+  }
+  .chip b{color:var(--ball);font-weight:700}
+
+  /* ---------- 탁구공 랠리 애니메이션 ---------- */
+  .rally{position:relative;height:118px;margin-top:24px;border-radius:16px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(16,44,66,.55),rgba(8,20,31,.2));border:1px solid var(--line)}
+  .tableline{position:absolute;left:18px;right:18px;bottom:16px;height:2px;
+    background:linear-gradient(90deg,transparent,var(--net),transparent);opacity:.5}
+  .net{position:absolute;left:50%;bottom:16px;width:2px;height:26px;transform:translateX(-50%);
+    background:repeating-linear-gradient(0deg,var(--net) 0 3px,transparent 3px 6px);opacity:.4}
+  .paddle{position:absolute;bottom:14px;width:30px;height:42px;transform-origin:50% 100%}
+  .paddle::before{content:"";position:absolute;top:0;left:0;width:30px;height:30px;border-radius:50%;
+    background:radial-gradient(circle at 38% 32%,#e8514a,#c0271f);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+  .paddle::after{content:"";position:absolute;bottom:0;left:11px;width:8px;height:16px;border-radius:0 0 3px 3px;background:#c9a26a}
+  .paddle-l{left:20px;animation:tapL 2.8s ease-in-out infinite}
+  .paddle-r{right:20px;animation:tapR 2.8s ease-in-out infinite}
+  @keyframes tapL{0%{transform:rotate(15deg)}7%{transform:rotate(-13deg)}18%{transform:rotate(0)}100%{transform:rotate(0)}}
+  @keyframes tapR{0%,49%{transform:rotate(0)}50%{transform:rotate(-15deg)}57%{transform:rotate(13deg)}68%{transform:rotate(0)}100%{transform:rotate(0)}}
+  .ball-x{position:absolute;bottom:18px;left:11%;animation:moveX 1.4s linear infinite alternate}
+  @keyframes moveX{from{left:11%}to{left:87%}}
+  .ball-y{position:relative;animation:arc 1.4s ease-in-out infinite}
+  @keyframes arc{0%{transform:translateY(0)}50%{transform:translateY(-62px)}100%{transform:translateY(0)}}
+  .pong{width:17px;height:17px;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#ffe2c8,var(--ball-soft) 55%,var(--ball));
+    box-shadow:0 0 12px rgba(255,106,19,.75)}
+  .pong-shadow{position:absolute;left:50%;bottom:-3px;width:20px;height:5px;border-radius:50%;
+    background:#000;transform:translateX(-50%);animation:sh 1.4s ease-in-out infinite}
+  @keyframes sh{0%,100%{transform:translateX(-50%) scaleX(1);opacity:.38}50%{transform:translateX(-50%) scaleX(.5);opacity:.12}}
+  .rally-tag{position:absolute;top:10px;left:14px;font-family:var(--ff);font-size:10px;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+
+  /* 통통 튀는 탁구공 (상태 표시) */
+  .bounceball{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle;margin-right:7px;
+    background:radial-gradient(circle at 34% 30%,#ffe2c8,var(--ball-soft) 55%,var(--ball));
+    box-shadow:0 0 8px rgba(255,106,19,.6);animation:bb .42s ease-in-out infinite alternate}
+  @keyframes bb{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+
+  /* ---------- section ---------- */
+  section{margin-top:46px}
+  .stage{
+    font-family:var(--ff);font-size:12px;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--teal);font-weight:600;
+  }
+  .stitle{font-family:var(--ff);font-weight:900;font-size:clamp(22px,5.4vw,32px);margin-top:4px}
+  .sdesc{color:var(--muted);font-size:13px;margin-top:6px}
+
+  /* ---------- roulette ---------- */
+  .reels{
+    margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:14px;
+  }
+  @media(max-width:620px){.reels{grid-template-columns:1fr}}
+  .matchcard{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--line);border-radius:18px;padding:16px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .matchcard::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:3px;
+    background:linear-gradient(90deg,var(--ball),var(--ball-soft),transparent);
+  }
+  .mlabel{font-family:var(--ff);letter-spacing:.16em;font-size:13px;color:var(--ball-soft);font-weight:600;text-transform:uppercase}
+  .slotpair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-top:14px}
+  .vs{font-family:var(--ff);font-weight:800;color:var(--muted);font-size:15px}
+  .slot{ text-align:center }
+  .slotcode{font-family:var(--ff);font-size:11px;letter-spacing:.12em;color:var(--muted);margin-bottom:6px}
+  .reelwin{
+    height:62px;overflow:hidden;border-radius:12px;position:relative;
+    background:#071119;border:1px solid var(--line);
+    box-shadow:inset 0 0 26px rgba(0,0,0,.6);
+  }
+  .reelwin::after{ /* center guide */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(8,20,31,.85),transparent 26%,transparent 74%,rgba(8,20,31,.85));
+  }
+  .reelwin.live{border-color:rgba(255,106,19,.5)}
+  .reelwin.locked{border-color:var(--ball);box-shadow:inset 0 0 26px rgba(0,0,0,.6),0 0 0 2px rgba(255,106,19,.25)}
+  .strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+  .cell{height:62px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;color:var(--net)}
+  .reelwin.locked .cell{color:#fff}
+  .qmark{color:var(--muted);font-weight:800;font-family:var(--ff);font-size:24px}
+
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center}
+  button{
+    font-family:var(--ff);font-weight:600;letter-spacing:.05em;cursor:pointer;
+    border:none;border-radius:12px;padding:14px 22px;font-size:15px;transition:transform .12s ease,filter .2s ease;
+  }
+  button:active{transform:translateY(1px)}
+  .btn-go{background:linear-gradient(180deg,var(--ball-soft),var(--ball));color:#1a0a00;box-shadow:0 10px 26px rgba(255,106,19,.35)}
+  .btn-go:hover{filter:brightness(1.05)}
+  .btn-go:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn-replay{background:var(--panel);color:var(--net);border:1px solid var(--line)}
+  .btn-replay:disabled{opacity:.4;cursor:not-allowed}
+  .status{font-family:var(--ff);letter-spacing:.06em;color:var(--muted);font-size:13px}
+  .status b{color:var(--teal)}
+
+  /* ---------- text results ---------- */
+  .result{
+    margin-top:22px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;
+    padding:18px 18px;opacity:0;transform:translateY(8px);transition:.5s ease;
+  }
+  .result.show{opacity:1;transform:none}
+  .result h3{font-family:var(--ff);letter-spacing:.14em;font-size:13px;color:var(--ball-soft);text-transform:uppercase;margin-bottom:12px}
+  .rrow{display:flex;gap:8px;font-size:14px;padding:3px 0;color:var(--net)}
+  .rrow .k{color:var(--muted);min-width:78px;font-family:var(--ff);font-size:13px;letter-spacing:.04em}
+  .rsub{font-family:var(--ff);color:var(--teal);font-size:12px;letter-spacing:.14em;margin:14px 0 6px}
+
+  /* direct seeds */
+  .seeds{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .seed{
+    display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;padding:8px 12px;font-size:14px;
+  }
+  .seed .n{font-family:var(--ff);color:var(--muted);font-size:12px}
+
+  /* ---------- 세로(하향) 브래킷 ---------- */
+  .vbracket{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:18px}
+  .vround{width:100%;display:flex;flex-direction:column;align-items:center}
+  .vrname{font-family:var(--ff);font-weight:700;font-size:12px;letter-spacing:.18em;color:var(--ball-soft);
+    text-transform:uppercase;margin-bottom:12px;text-align:center}
+  .vmatches{display:grid;gap:10px;justify-content:center;width:100%}
+  .m16{grid-template-columns:repeat(2,minmax(0,290px))}
+  .m8{grid-template-columns:repeat(2,minmax(0,290px))}
+  .m4{grid-template-columns:repeat(1,minmax(0,330px))}
+  .m2{grid-template-columns:repeat(1,minmax(0,360px))}
+  @media(max-width:640px){ .m16,.m8{grid-template-columns:1fr;max-width:420px;margin:0 auto} }
+  .vmatch{display:flex;align-items:center;gap:9px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:13px;padding:9px 11px}
+  .vg{font-family:var(--ff);font-weight:800;font-size:11px;color:var(--ball-soft);min-width:34px;text-align:center;letter-spacing:.02em}
+  .team{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 8px;min-height:46px}
+  .nm{font-weight:700;font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .team.tbd{border-style:dashed}
+  .team.tbd .nm{opacity:.5;font-weight:600;font-size:14px;color:var(--muted)}
+  .team.pre .nm{color:var(--teal);font-size:12.5px;font-weight:700;white-space:normal;overflow:visible;text-align:center;line-height:1.2}
+  .vvs{font-family:var(--ff);font-weight:800;font-size:12px;color:var(--muted);letter-spacing:.05em}
+  .vconn{display:flex;justify-content:center;align-items:center;color:var(--muted);opacity:.5;
+    font-size:13px;height:18px;line-height:1}
+  .vconn::before{content:"";width:2px;height:14px;background:var(--line);margin-right:6px}
+  .vconn::after{content:"";width:2px;height:14px;background:var(--line);margin-left:6px}
+  .champ{padding-top:6px}
+  .trophy{font-size:34px;text-align:center}
+  .champbox{margin-top:8px;background:linear-gradient(180deg,rgba(255,106,19,.18),var(--panel));
+    border:1px solid rgba(255,106,19,.5);border-radius:14px;padding:16px 26px;text-align:center}
+  .champbox .nm{color:var(--ball-soft);font-size:20px;white-space:nowrap}
+  .champbox .lab{font-family:var(--ff);font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+
+  .r16text{margin-top:26px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .r16text h3{font-family:var(--ff);letter-spacing:.14em;font-size:13px;color:var(--ball-soft);text-transform:uppercase;margin-bottom:12px}
+  .r16grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}
+  @media(max-width:560px){.r16grid{grid-template-columns:1fr}}
+  .r16row{display:flex;gap:10px;font-size:15.5px;align-items:baseline}
+  .r16row .g{font-family:var(--ff);color:var(--ball-soft);font-size:12px;min-width:46px}
+  .r16row .pre{color:var(--teal)}
+  .r16row .tbdn{color:var(--muted);opacity:.65}
+
+  /* 16강 추첨 룰렛 */
+  .draw16{margin-top:22px}
+  .draw16 .reelwin{max-width:360px;margin:14px auto 0}
+  .draw16 .cell{font-size:21px}
+  .targetpos{font-family:var(--ff);text-align:center;letter-spacing:.18em;color:var(--teal);font-size:13px;text-transform:uppercase;font-weight:600}
+  .progress{font-family:var(--ff);text-align:center;color:var(--muted);font-size:12px;letter-spacing:.12em;margin-top:12px}
+  .team.filled{animation:pop .5s ease}
+  @keyframes pop{0%{background:rgba(255,106,19,.42);border-color:var(--ball)}100%{}}
+
+  /* footer */
+  .seal{
+    margin-top:46px;text-align:center;padding:22px;border-top:1px solid var(--line);
+  }
+  .seal .big{font-family:var(--ff);font-weight:900;font-size:clamp(18px,4.4vw,24px)}
+  .seal .big .o{color:var(--ball)}
+  .seal .small{color:var(--muted);font-size:12px;font-family:var(--ff);letter-spacing:.18em;margin-top:8px;text-transform:uppercase}
+
+  @media(prefers-reduced-motion:reduce){
+    .strip{transition:none !important}
+    .result{transition:none}
+    .ball-x,.ball-y,.pong-shadow,.paddle-l,.paddle-r,.bounceball{animation:none !important}
+    .ball-x{left:50% !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Workshop · Table Tennis · Singles</div>
+    <h1>워크샵 탁구<br>단식 <span class="o">토너먼트</span></h1>
+    <p class="sub">참가자 18명 · 예선 4명 추첨 후 16강 본선. <b style="color:var(--ball-soft)">다시 추첨</b>을 누를 때마다 브라우저에서 새로 무작위 추첨됩니다.</p>
+    <div class="meta">
+      <span class="chip">참가 <b>18</b></span>
+      <span class="chip">예선 <b>4</b></span>
+      <span class="chip">16강 직행 <b>14</b></span>
+      <span class="chip">본선 <b>16</b></span>
+    </div>
+
+    <div class="rally" aria-hidden="true">
+      <div class="rally-tag">Rally</div>
+      <div class="tableline"></div>
+      <div class="net"></div>
+      <div class="paddle paddle-l"></div>
+      <div class="paddle paddle-r"></div>
+      <div class="ball-x">
+        <div class="ball-y"><div class="pong"></div></div>
+        <div class="pong-shadow"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STAGE 1 -->
+  <section>
+    <div class="stage">Stage 1</div>
+    <div class="stitle">예선 추첨 룰렛</div>
+    <div class="sdesc">버튼을 누르면 1-A → 1-B → 2-A → 2-B 순서로 한 명씩 확정됩니다.</div>
+
+    <div class="reels">
+      <div class="matchcard">
+        <div class="mlabel">예선 1경기</div>
+        <div class="slotpair">
+          <div class="slot">
+            <div class="slotcode">예선 1-A</div>
+            <div class="reelwin" id="w0"><div class="strip" id="s0"><div class="cell"><span class="qmark">?</span></div></div></div>
+          </div>
+          <div class="vs">VS</div>
+          <div class="slot">
+            <div class="slotcode">예선 1-B</div>
+            <div class="reelwin" id="w1"><div class="strip" id="s1"><div class="cell"><span class="qmark">?</span></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="matchcard">
+        <div class="mlabel">예선 2경기</div>
+        <div class="slotpair">
+          <div class="slot">
+            <div class="slotcode">예선 2-A</div>
+            <div class="reelwin" id="w2"><div class="strip" id="s2"><div class="cell"><span class="qmark">?</span></div></div></div>
+          </div>
+          <div class="vs">VS</div>
+          <div class="slot">
+            <div class="slotcode">예선 2-B</div>
+            <div class="reelwin" id="w3"><div class="strip" id="s3"><div class="cell"><span class="qmark">?</span></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-go" id="goBtn">추첨 시작 ●</button>
+      <button class="btn-replay" id="replayBtn" disabled>다시 보기 ↺</button>
+      <span class="status" id="status">대기 중 — 추첨을 시작하세요</span>
+    </div>
+
+    <div class="result" id="prelimResult">
+      <h3>탁구 단식 토너먼트 예선 추첨 결과</h3>
+      <div class="rsub">예선 1경기</div>
+      <div class="rrow"><span class="k">예선 1-A</span><span id="r0">-</span></div>
+      <div class="rrow"><span class="k">예선 1-B</span><span id="r1">-</span></div>
+      <div class="rsub">예선 2경기</div>
+      <div class="rrow"><span class="k">예선 2-A</span><span id="r2">-</span></div>
+      <div class="rrow"><span class="k">예선 2-B</span><span id="r3">-</span></div>
+    </div>
+  </section>
+
+  <!-- direct seeds -->
+  <section>
+    <div class="stage">16강 직행자</div>
+    <div class="stitle">바로 본선 진출 · 14명</div>
+    <div class="seeds" id="seeds"></div>
+  </section>
+
+  <!-- STAGE 2 -->
+  <section>
+    <div class="stage">Stage 2</div>
+    <div class="stitle">16강 토너먼트 대진표</div>
+    <div class="sdesc">16강 16명(직행 14 + 예선 승자 2)을 룰렛으로 한 명씩 자리에 배치합니다. 8강부터는 승자 진출 칸입니다.</div>
+
+    <div class="matchcard draw16">
+      <div class="mlabel">16강 대진 추첨 룰렛</div>
+      <div class="targetpos" id="d16pos">대기 중</div>
+      <div class="reelwin" id="w16"><div class="strip" id="s16"><div class="cell"><span class="qmark">?</span></div></div></div>
+      <div class="progress" id="d16prog">0 / 16 배치</div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-go" id="go16">16강 대진 추첨 시작 ●</button>
+      <button class="btn-replay" id="skip16" disabled>건너뛰기 ⏭</button>
+      <button class="btn-replay" id="replay16" disabled>다시 보기 ↺</button>
+      <span class="status" id="status16">대기 중 — 16명을 8경기에 배치합니다</span>
+    </div>
+
+    <div class="vbracket">
+      <div class="vround"><div class="vrname">16강 · 8경기</div><div class="vmatches m16" id="rd16"></div></div>
+      <div class="vconn">↓</div>
+      <div class="vround"><div class="vrname">8강 · 4경기</div><div class="vmatches m8" id="rd8"></div></div>
+      <div class="vconn">↓</div>
+      <div class="vround"><div class="vrname">준결승 · 2경기</div><div class="vmatches m4" id="rd4"></div></div>
+      <div class="vconn">↓</div>
+      <div class="vround"><div class="vrname">결승</div><div class="vmatches m2" id="rd2"></div></div>
+      <div class="vconn">↓</div>
+      <div class="vround champ"><div class="vrname">우승</div>
+        <div class="trophy">🏆</div>
+        <div class="champbox"><div class="lab">Champion</div><div class="nm">미정</div></div>
+      </div>
+    </div>
+
+    <div class="r16text">
+      <h3>16강 대진표</h3>
+      <div class="r16grid" id="r16list"></div>
+    </div>
+  </section>
+
+  <div class="seal">
+    <div class="big">공정한 <span class="o">랜덤 추첨</span> 결과입니다.</div>
+    <div class="small">Fair Random · 다시 추첨할 때마다 새 결과</div>
+  </div>
+
+</div>
+
+<script>
+/* ===== 다시 추첨을 누를 때마다 브라우저에서 새로 무작위 추첨 ===== */
+const ALL18 = ["박준호","송은혜","용덕영","이준기","정현지","정호기","정희진","강선규","김귀업",
+               "김규태","김동익","김사랑","김주은","김태호","김혜미","문준호","배종성","김동철"];
+
+const CELL_H = 62;
+const SPIN_CELLS = 26;          // 스핀 동안 흘러가는 가짜 이름 수
+const isPre = (n)=> n.indexOf("예선")===0;
+
+// 공정한 무작위 셔플 (Fisher–Yates)
+function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+
+// 추첨 상태 (매번 새로 계산)
+let prelim=null, direct=[], pool16=[], r16=[], SEQ=[];
+let prelimDrawn=false;
+
+function computePrelim(){
+  const q=shuffle(ALL18).slice(0,4);              // 18명 중 4명 무작위 선정
+  prelim={"1-A":q[0],"1-B":q[1],"2-A":q[2],"2-B":q[3]};
+  direct=ALL18.filter(n=>q.indexOf(n)<0);          // 나머지 14명 = 직행
+  pool16=direct.concat(["예선 1경기 승자","예선 2경기 승자"]);
+}
+function computeR16(){
+  const a=shuffle(pool16);                         // 16명 무작위 배치
+  r16=[]; for(let i=0;i<16;i+=2) r16.push([a[i],a[i+1]]);
+  SEQ=[]; r16.forEach((mm,m)=>mm.forEach((nm,s)=>SEQ.push({m,s,name:nm})));
+}
+
+/* ---------- 직행자 ---------- */
+const seedsEl = document.getElementById("seeds");
+function seedsPlaceholder(){
+  seedsEl.innerHTML='<div style="color:var(--muted);font-size:13px">예선 추첨을 진행하면 16강 직행 14명이 확정됩니다.</div>';
+}
+function renderSeeds(){
+  seedsEl.innerHTML="";
+  direct.forEach((n,i)=>{
+    const d=document.createElement("div"); d.className="seed";
+    d.innerHTML=`<span class="n">${String(i+1).padStart(2,"0")}</span>${n}`;
+    seedsEl.appendChild(d);
+  });
+}
+seedsPlaceholder();
+
+/* ---------- 16강 텍스트(룰렛으로 채워짐) ---------- */
+const r16listEl = document.getElementById("r16list");
+for(let i=0;i<8;i++){
+  const row=document.createElement("div");
+  row.className="r16row";
+  row.innerHTML=`<span class="g">${i+1}경기</span><span><span class="tbdn" id="rt-${i}-0">대기</span> <span style="color:var(--muted)">vs</span> <span class="tbdn" id="rt-${i}-1">대기</span></span>`;
+  r16listEl.appendChild(row);
+}
+
+// 가로 경기카드: [번호] 팀A  VS  팀B
+function vmatch(tag, leftHTML, rightHTML){
+  const box=document.createElement("div");
+  box.className="vmatch";
+  box.innerHTML = `<span class="vg">${tag}</span>${leftHTML}<span class="vvs">VS</span>${rightHTML}`;
+  return box;
+}
+function tbdTeam(){ return `<div class="team tbd"><span class="nm">승자 진출</span></div>`; }
+
+// 16강 (룰렛으로 채워짐) — 대기 placeholder, id로 채움
+const rd16=document.getElementById("rd16");
+for(let i=0;i<8;i++){
+  rd16.appendChild(vmatch(
+    (i+1)+"경기",
+    `<div class="team tbd" id="t-${i}-0"><span class="nm">대기</span></div>`,
+    `<div class="team tbd" id="t-${i}-1"><span class="nm">대기</span></div>`
+  ));
+}
+// 8강 / 준결승 / 결승 (승자 진출 빈칸)
+const rd8=document.getElementById("rd8");
+for(let i=0;i<4;i++) rd8.appendChild(vmatch((i+1)+"경기", tbdTeam(), tbdTeam()));
+const rd4=document.getElementById("rd4");
+for(let i=0;i<2;i++) rd4.appendChild(vmatch((i+1)+"경기", tbdTeam(), tbdTeam()));
+const rd2=document.getElementById("rd2");
+rd2.appendChild(vmatch("결승", tbdTeam(), tbdTeam()));
+
+/* ---------- 룰렛 ---------- */
+const wins = [0,1,2,3].map(i=>document.getElementById("w"+i));
+const strips = [0,1,2,3].map(i=>document.getElementById("s"+i));
+const goBtn=document.getElementById("goBtn");
+const replayBtn=document.getElementById("replayBtn");
+const statusEl=document.getElementById("status");
+const prelimResult=document.getElementById("prelimResult");
+let running=false;
+
+function rand(a){return a[Math.floor(Math.random()*a.length)]}
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function resetReels(){
+  strips.forEach(s=>{
+    s.style.transition="none";
+    s.style.transform="translateY(0)";
+    s.innerHTML=`<div class="cell"><span class="qmark">?</span></div>`;
+  });
+  wins.forEach(w=>w.classList.remove("live","locked"));
+  prelimResult.classList.remove("show");
+  [0,1,2,3].forEach(i=>document.getElementById("r"+i).textContent="-");
+}
+
+function spinReel(idx, target){
+  return new Promise(resolve=>{
+    const strip=strips[idx], win=wins[idx];
+    win.classList.add("live");
+    // 가짜 이름들 + 마지막에 타겟
+    const cells=[];
+    for(let k=0;k<SPIN_CELLS;k++){
+      let nm; do{ nm=rand(ALL18); }while(nm===target && k>SPIN_CELLS-3);
+      cells.push(nm);
+    }
+    cells.push(target);
+    strip.innerHTML = cells.map(n=>`<div class="cell">${n}</div>`).join("");
+    strip.style.transition="none";
+    strip.style.transform="translateY(0)";
+
+    const dist = (cells.length-1)*CELL_H;
+    if(reduceMotion){
+      strip.style.transform=`translateY(${-dist}px)`;
+      win.classList.remove("live"); win.classList.add("locked");
+      return resolve();
+    }
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      strip.style.transition="transform 2.3s cubic-bezier(.16,.84,.26,1)";
+      strip.style.transform=`translateY(${-dist}px)`;
+    }));
+    const done=()=>{
+      strip.removeEventListener("transitionend",done);
+      win.classList.remove("live"); win.classList.add("locked");
+      resolve();
+    };
+    strip.addEventListener("transitionend",done);
+  });
+}
+
+async function runDraw(){
+  if(running) return;
+  running=true;
+  goBtn.disabled=true; replayBtn.disabled=true;
+  computePrelim();                          // 누를 때마다 새 무작위 추첨
+  resetReels();
+  resetStage2("예선이 새로 추첨됐어요 — 16강 대진 추첨을 진행하세요");
+  const codes=["예선 1-A","예선 1-B","예선 2-A","예선 2-B"];
+  const order=[prelim["1-A"],prelim["1-B"],prelim["2-A"],prelim["2-B"]];
+  for(let i=0;i<4;i++){
+    statusEl.innerHTML=`<i class="bounceball"></i>추첨 중… <b>${codes[i]}</b>`;
+    await spinReel(i, order[i]);
+    document.getElementById("r"+i).textContent=order[i];
+    await new Promise(r=>setTimeout(r,reduceMotion?120:320));
+  }
+  renderSeeds();                            // 직행 14명 갱신
+  prelimDrawn=true;
+  statusEl.innerHTML=`추첨 완료 — <b>예선 4명 확정</b>`;
+  prelimResult.classList.add("show");
+  running=false;
+  goBtn.disabled=false; replayBtn.disabled=false;
+  goBtn.textContent="다시 추첨 ●"; replayBtn.textContent="다시 추첨 ↺";
+}
+
+// 예선이 새로 추첨되면 16강은 무효 → 초기화
+function resetStage2(msg){
+  if(typeof reset16==="function") reset16();
+  r16=[]; SEQ=[];
+  if(typeof replay16!=="undefined"){
+    replay16.disabled=true; skip16.disabled=true;
+    go16.disabled=false; go16.textContent="16강 대진 추첨 시작 ●";
+    status16.textContent=msg||"대기 중 — 16명을 8경기에 배치합니다";
+  }
+}
+
+goBtn.addEventListener("click",runDraw);
+replayBtn.addEventListener("click",runDraw);
+
+/* ============ 16강 대진 룰렛 ============ */
+const w16=document.getElementById("w16"), s16=document.getElementById("s16");
+const go16=document.getElementById("go16"), skip16=document.getElementById("skip16"), replay16=document.getElementById("replay16");
+const status16=document.getElementById("status16"), d16pos=document.getElementById("d16pos"), d16prog=document.getElementById("d16prog");
+
+// 배치 순서: 1경기A, 1경기B, 2경기A ... 8경기B (SEQ는 computeR16에서 매번 생성)
+
+let r16running=false, skipFlag=false;
+const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
+
+function reset16(){
+  for(let i=0;i<8;i++) for(let s=0;s<2;s++){
+    const t=document.getElementById(`t-${i}-${s}`);
+    if(t){ t.className="team tbd"; t.querySelector(".nm").textContent="대기"; }
+    const r=document.getElementById(`rt-${i}-${s}`);
+    if(r){ r.textContent="대기"; r.className="tbdn"; }
+  }
+  s16.style.transition="none"; s16.style.transform="translateY(0)";
+  s16.innerHTML=`<div class="cell"><span class="qmark">?</span></div>`;
+  w16.classList.remove("live","locked");
+  d16pos.textContent="대기 중"; d16prog.textContent="0 / 16 배치";
+}
+
+function place16(m,s,name,flash){
+  const t=document.getElementById(`t-${m}-${s}`);
+  t.querySelector(".nm").textContent=name;
+  t.className="team"+(isPre(name)?" pre":"")+(flash?" filled":"");
+  const r=document.getElementById(`rt-${m}-${s}`);
+  r.textContent=name; r.className=isPre(name)?"pre":"";
+}
+
+function spin16(target, pool){
+  return new Promise(res=>{
+    w16.classList.add("live"); w16.classList.remove("locked");
+    const src=(pool&&pool.length)?pool:ALL18;
+    const cells=[];
+    for(let k=0;k<SPIN_CELLS;k++) cells.push(src[Math.floor(Math.random()*src.length)]);
+    cells.push(target);
+    s16.innerHTML=cells.map(n=>`<div class="cell">${n}</div>`).join("");
+    s16.style.transition="none"; s16.style.transform="translateY(0)";
+    const dist=(cells.length-1)*CELL_H;
+    if(reduceMotion){ s16.style.transform=`translateY(${-dist}px)`; w16.classList.remove("live"); w16.classList.add("locked"); return res(); }
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      s16.style.transition="transform .95s cubic-bezier(.18,.86,.28,1)";
+      s16.style.transform=`translateY(${-dist}px)`;
+    }));
+    const done=()=>{ s16.removeEventListener("transitionend",done); w16.classList.remove("live"); w16.classList.add("locked"); res(); };
+    s16.addEventListener("transitionend",done);
+  });
+}
+
+// 예선이 아직 안 돌았으면 자동으로 예선 결과를 먼저 확정(애니메이션 없이 스냅)
+function ensurePrelim(){
+  if(prelimDrawn) return;
+  computePrelim();
+  const order=[prelim["1-A"],prelim["1-B"],prelim["2-A"],prelim["2-B"]];
+  order.forEach((nm,i)=>{
+    strips[i].style.transition="none"; strips[i].style.transform="translateY(0)";
+    strips[i].innerHTML=`<div class="cell">${nm}</div>`;
+    wins[i].classList.remove("live"); wins[i].classList.add("locked");
+    document.getElementById("r"+i).textContent=nm;
+  });
+  renderSeeds();
+  prelimResult.classList.add("show");
+  statusEl.innerHTML=`예선 자동 확정 — <b>예선 4명</b>`;
+  goBtn.textContent="다시 추첨 ●";
+  prelimDrawn=true;
+}
+
+async function run16(){
+  if(r16running) return;
+  ensurePrelim();                 // 직행 14명/풀 확보
+  computeR16();                   // 누를 때마다 16명 새 무작위 배치
+  r16running=true; skipFlag=false;
+  go16.disabled=true; replay16.disabled=true; skip16.disabled=false;
+  reset16();
+  for(let i=0;i<SEQ.length;i++){
+    if(skipFlag) break;
+    const it=SEQ[i], slot=it.s===0?"A":"B";
+    d16pos.textContent=`${it.m+1}경기 · ${slot}`;
+    status16.innerHTML=`<i class="bounceball"></i>추첨 중… <b>${it.m+1}경기 ${slot}</b>`;
+    const pool=SEQ.slice(i).map(x=>x.name);
+    await spin16(it.name, pool);
+    place16(it.m,it.s,it.name,true);
+    d16prog.textContent=`${i+1} / 16 배치`;
+    await wait(reduceMotion?50:120);
+  }
+  // 건너뛰기 시 남은 칸 즉시 채움
+  SEQ.forEach(it=>{
+    const t=document.getElementById(`t-${it.m}-${it.s}`);
+    if(t.classList.contains("tbd")) place16(it.m,it.s,it.name,false);
+  });
+  d16prog.textContent="16 / 16 배치"; d16pos.textContent="배치 완료";
+  status16.innerHTML="16강 대진 <b>확정</b> — 8경기 편성 완료";
+  w16.classList.remove("live");
+  r16running=false; skipFlag=false;
+  go16.disabled=false; go16.textContent="다시 추첨 ●"; replay16.textContent="다시 추첨 ↺"; skip16.disabled=true; replay16.disabled=false;
+}
+
+go16.addEventListener("click",run16);
+replay16.addEventListener("click",run16);
+skip16.addEventListener("click",()=>{ if(r16running) skipFlag=true; });
+</script>
+</body>
+</html>
